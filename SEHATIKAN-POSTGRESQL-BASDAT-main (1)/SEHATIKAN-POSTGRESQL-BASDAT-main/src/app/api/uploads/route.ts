@@ -1,0 +1,4 @@
+import { NextRequest, NextResponse } from "next/server";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+export async function POST(request: NextRequest) { const form = await request.formData(); const file = form.get("file"); if (!(file instanceof File)) return NextResponse.json({ error: "File tidak ditemukan." }, { status: 400 }); if (!file.type.startsWith("image/") || file.size > 6 * 1024 * 1024) return NextResponse.json({ error: "File gambar maksimal 6 MB." }, { status: 400 }); const ext = path.extname(file.name) || ".jpg"; const name = `${Date.now()}-${crypto.randomUUID()}${ext}`; const folder = path.join(process.cwd(), "public", "uploads"); await mkdir(folder, { recursive: true }); await writeFile(path.join(folder, name), Buffer.from(await file.arrayBuffer())); return NextResponse.json({ path: name, url: `/uploads/${name}` }); }
